@@ -5,6 +5,8 @@ name: deploy
 steps:
   - name: clone-code
     image: alpine/git
+    environment:
+      GIT_SSH_COMMAND: ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
     commands:
       - echo "正在部署代码到服务器..."
       - mkdir -p /opt/deployments/api-project
