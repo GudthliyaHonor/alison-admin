@@ -7,8 +7,15 @@ steps:
     image: alpine/git
     environment:
       GIT_SSH_COMMAND: ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+      SSH_KEY:
+        from_secret: SSH_KEY
     commands:
       - echo "正在部署代码到服务器..."
+      # 设置 SSH Key
+      - mkdir -p /root/.ssh
+      - echo "$SSH_KEY" > /root/.ssh/id_rsa
+      - chmod 600 /root/.ssh/id_rsa
+      # 克隆代码
       - mkdir -p /opt/deployments/api-project
       - cd /opt/deployments/api-project
       - git init || true
