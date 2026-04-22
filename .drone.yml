@@ -5,6 +5,9 @@ name: deploy
 steps:
   - name: clone-code
     image: alpine/git
+    volumes:
+      - name: deployments
+        path: /opt/deployments
     environment:
       GIT_SSH_COMMAND: ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
       SSH_KEY:
@@ -24,3 +27,8 @@ steps:
       - git fetch --depth=1 origin +refs/heads/${DRONE_BRANCH}:refs/remotes/origin/${DRONE_BRANCH}
       - git checkout -f ${DRONE_BRANCH}
       - echo "✅ 代码部署完成！"
+
+volumes:
+  - name: deployments
+    host:
+      path: /opt/deployments
