@@ -8,21 +8,8 @@ clone:
 steps:
   - name: deploy
     image: docker:cli
-    volumes:
-      - name: docker-socket
-        path: /var/run/docker.sock
-      - name: deployments
-        path: /opt/deployments
     commands:
       - echo "正在部署代码..."
-      - docker run --rm -v /opt/deployments:/opt/deployments alpine/git clone --depth=1 --branch main ssh://git@62.234.92.65:2222/alison/api-project.git /tmp/clone-target
-      - docker run --rm -v /opt/deployments:/opt/deployments alpine sh -c "rm -rf /opt/deployments/api-project && mv /tmp/clone-target /opt/deployments/api-project"
+      - tar czf /tmp/code.tar.gz -C /drone/src .
+      - docker run --rm -v /tmp/code.tar.gz:/tmp/code.tar.gz -v /opt/deployments:/opt/deployments alpine sh -c "rm -rf /opt/deployments/api-project && mkdir -p /opt/deployments && tar xzf /tmp/code.tar.gz -C /opt/deployments/api-project"
       - echo "✅ 代码部署完成！"
-
-volumes:
-  - name: docker-socket
-    host:
-      path: /var/run/docker.sock
-  - name: deployments
-    host:
-      path: /opt/deployments
