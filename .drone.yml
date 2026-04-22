@@ -3,11 +3,8 @@ type: docker
 name: deploy
 
 steps:
-  - name: clone-code
+  - name: clone-and-deploy
     image: alpine/git
-    volumes:
-      - name: deployments
-        path: /opt/deployments
     environment:
       GIT_SSH_COMMAND: ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
       SSH_KEY:
@@ -18,17 +15,17 @@ steps:
       - mkdir -p /root/.ssh
       - echo "$SSH_KEY" > /root/.ssh/id_rsa
       - chmod 600 /root/.ssh/id_rsa
-      # 克隆代码
-      - mkdir -p /opt/deployments/api-project
-      - cd /opt/deployments/api-project
+      # 克隆代码到临时目录
+      - mkdir -p /tmp/api-project
+      - cd /tmp/api-project
       - git init || true
       - git remote remove origin || true
       - git remote add origin ssh://git@62.234.92.65:2222/${DRONE_REPO}.git
       - git fetch --depth=1 origin +refs/heads/${DRONE_BRANCH}:refs/remotes/origin/${DRONE_BRANCH}
       - git checkout -f ${DRONE_BRANCH}
+      # 使用 scp 复制到服务器
+      - cd /tmp/api-project
+      - tar czf /tmp/code.tar.gz .
+      - scp -o StrictHostKeyChecking=no -i /root/.ssh/id_rsa /tmp/code.tar.gz root@62.234.92.65:/tmp
+      - ssh -o StrictHostKeyChecking=no -i /root/.ssh/id_rsa root@62.234.92.65 "mkdir -p /opt/deployments/api-project && tar xzf /tmp/code.tar.gz -C /opt/deployments/api-project --strip-components=1"
       - echo "✅ 代码部署完成！"
-
-volumes:
-  - name: deployments
-    host:
-      path: /opt/deployments
