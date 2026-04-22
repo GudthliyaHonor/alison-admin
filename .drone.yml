@@ -1,0 +1,17 @@
+kind: pipeline
+type: docker
+name: deploy
+
+steps:
+  - name: clone-code
+    image: alpine/git
+    commands:
+      - echo "正在部署代码到服务器..."
+      - mkdir -p /opt/deployments/api-project
+      - cd /opt/deployments/api-project
+      - git init || true
+      - git remote remove origin || true
+      - git remote add origin ssh://git@62.234.92.65:2222/${DRONE_REPO}.git
+      - git fetch --depth=1 origin +refs/heads/${DRONE_BRANCH}:refs/remotes/origin/${DRONE_BRANCH}
+      - git checkout -f ${DRONE_BRANCH}
+      - echo "✅ 代码部署完成！"
