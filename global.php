@@ -1,5 +1,5 @@
 <?php
-1234
+
 /**
  * Key framework.
  *
@@ -52,8 +52,8 @@ set_error_handler('\\Key\\App::errorHandler');
  * @global stdClass $CONFIG
  */
 global $CONFIG;
-if (!isset ($CONFIG)) {
-    $CONFIG = new stdClass ();
+if (!isset($CONFIG)) {
+    $CONFIG = new stdClass();
 }
 
 //$loader = new \Composer\Autoload\ClassLoader();
